@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0b1b2e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Pošiljko">
+<title>Pošiljko — porudžbine i pouzeće</title>
+
+  <link rel="stylesheet" href="/src/app/styles.css" />
+</head>
+<body>
+
+<div id="setupNotice" class="setup hide">
+  <h2 style="margin-top:0" data-i18n="setup.title">Još jedan korak 👋</h2>
+  <p data-i18n-html="setup.body">Upiši <code>SUPABASE_URL</code> i <code>SUPABASE_ANON_KEY</code> na vrhu skripte.</p>
+</div>
+
+<!-- AUTH -->
+<div id="authView" class="authwrap hide">
+  <div class="authcard">
+    <div class="authlang"><button class="langbtn" id="authLangBtn" onclick="toggleLang()" type="button" aria-label="Language"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></svg><span id="authLangTxt">EN</span></button></div>
+    <div class="mark">P</div>
+    <h2 id="authTitle">Prijava</h2>
+    <p class="sub" id="authSub">Uđi u svoj Pošiljko nalog.</p>
+    <div class="msg" id="authMsg"></div>
+    <div class="signup-only hide">
+      <div class="two">
+        <div class="field"><label data-i18n="au.ime">Ime *</label><input id="au-ime" type="text" autocomplete="given-name"></div>
+        <div class="field"><label data-i18n="au.prezime">Prezime *</label><input id="au-prezime" type="text" autocomplete="family-name"></div>
+      </div>
+      <div class="field"><label data-i18n-html="au.firma">Naziv firme / radnje <span style="font-weight:400">(opciono)</span></label><input id="au-firma" type="text" autocomplete="organization"></div>
+      <div class="field"><label data-i18n="au.tel">Telefon *</label><input id="au-tel" type="tel" autocomplete="tel" placeholder="+381 6x xxx xxxx"></div>
+    </div>
+    <div class="field"><label data-i18n="au.email">Email *</label><input id="au-email" type="email" autocomplete="email"></div>
+    <div class="field"><label data-i18n="au.pass">Lozinka *</label><input id="au-pass" type="password" autocomplete="current-password" data-i18n-ph="au.passph" placeholder="min. 6 karaktera"></div>
+    <button class="btn brand" id="authBtn" onclick="doAuth()">Prijavi se</button>
+    <button class="btn" type="button" style="width:100%;justify-content:center;margin-top:8px" onclick="localStorage.setItem('posiljko_demo','1');location.reload()">Isprobaj demo bez naloga →</button>
+    <div class="switch"><span id="switchTxt">Nemaš nalog?</span> <button class="btn link" id="switchBtn" onclick="toggleAuthMode()">Registruj se</button></div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app" class="hide">
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="sb-brand"><div class="mark">P</div><span>Pošiljko</span></div>
+      <nav class="sb-nav">
+        <button class="sb-item active" data-tab="pocetna" onclick="switchTab('pocetna')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12l9-9 9 9M5 10v10h14V10"/></svg><span data-i18n="nav.pocetna">Početna</span></button>
+        <button class="sb-item" data-tab="orders" onclick="switchTab('orders')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3h18v4H3zM3 7v14h18V7M8 12h8M8 16h5"/></svg><span data-i18n="tab.orders">Porudžbine</span></button>
+        <button class="sb-item" data-tab="cod" onclick="switchTab('cod')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg><span data-i18n="tab.cod">Pouzeće</span></button>
+        <button class="sb-item" data-tab="customers" onclick="switchTab('customers')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg><span data-i18n="tab.customers">Mušterije</span></button>
+        <button class="sb-item" data-tab="analitika" onclick="switchTab('analitika')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18M8 16v-5M13 16V8M18 16v-8"/></svg><span data-i18n="nav.analitika">Izveštaji</span></button>
+      </nav>
+      <div class="sb-foot">
+        <button class="sb-btn" onclick="openSettings()"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-2.7 1.1V21a2 2 0 1 1-4 0v-.1A1.6 1.6 0 0 0 6.8 19l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0-1.1-2.7H3a2 2 0 1 1 0-4h.1A1.6 1.6 0 0 0 4.6 6.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 2.7 1.1l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1Z"/></svg><span data-i18n="settings.title">Podešavanja</span></button>
+        <button class="sb-btn" id="langBtn" onclick="toggleLang()"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></svg><span id="langTxt">EN</span></button>
+        <div class="sb-user"><div class="av" id="avatar">P</div><span class="nm" id="userName"></span></div>
+        <button class="sb-btn" onclick="signOut()"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg><span data-i18n="nav.signout">Odjava</span></button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="topbar2">
+        <div><h1 id="pageTitle">Početna</h1><p class="wl" id="welcomeLine"></p></div>
+        <div class="tb-actions">
+          <div class="selwrap" id="periodWrap"><select id="ordPeriod" onchange="renderAll()">
+            <option value="sve" data-i18n="an.all">Sve vreme</option>
+            <option value="30" data-i18n="an.30">Poslednjih 30 dana</option>
+            <option value="mesec" data-i18n="an.month">Ovaj mesec</option>
+          </select></div>
+          <button class="btn brand" id="newBtn" onclick="openNew()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg> <span data-i18n="tb.new">Nova porudžbina</span></button>
+        </div>
+      </div>
+
+      <div class="wrap2">
+        <section id="view-pocetna">
+          <div class="kpis" id="dashKpis"></div>
+          <div class="dash">
+            <div>
+              <div class="panel"><div class="phead"><h3 data-i18n="dash.trend">Porudžbine u poslednjih 30 dana</h3></div><div id="dashLine"></div></div>
+              <div class="panel"><div class="phead"><h3 data-i18n="dash.recent">Skorije porudžbine</h3><button class="btn link" onclick="switchTab('orders')" data-i18n="dash.viewAll">Pogledaj sve →</button></div><div class="scroll" id="dashRecent"></div></div>
+            </div>
+            <div>
+              <div class="panel"><div class="phead"><h3 data-i18n="dash.quick">Danas — brzi pregled</h3></div><div id="dashQuick"></div></div>
+              <div class="panel"><div class="phead"><h3 data-i18n="dash.statusDist">Status porudžbina</h3></div><div class="donutwrap" id="dashDonut"></div></div>
+            </div>
+          </div>
+        </section>
+
+        <section id="view-orders" class="hide">
+          <div class="kpis" id="kpis"></div>
+          <div class="toolbar">
+            <div class="search"><span class="si"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></span><input id="search" type="text" data-i18n-ph="tb.search" placeholder="Pretraga po imenu ili telefonu…" oninput="renderOrders()"></div>
+            <div class="selwrap"><select id="sortSel" onchange="renderOrders()">
+              <option value="new" data-i18n="sort.new">Najnovije</option>
+              <option value="old" data-i18n="sort.old">Najstarije</option>
+              <option value="amount" data-i18n="sort.amount">Iznos ↓</option>
+              <option value="name" data-i18n="sort.name">Ime A–Ž</option>
+            </select></div>
+            <button class="btn sm" onclick="exportCSV()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg> <span data-i18n="tb.csv">CSV</span></button>
+            <button class="btn orange sm" onclick="bulkLabels()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="9" width="12" height="8"/><path d="M6 18v2h12v-2M6 9V4h12v5"/><path d="M9 4V2h6v2"/></svg> <span data-i18n="tb.labels">Štampaj nalepnice</span></button>
+            <button class="btn sm hide" id="rmDemoBtn" onclick="removeDemo()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg> <span data-i18n="demo.remove">Ukloni demo</span></button>
+          </div>
+          <div class="filters" id="filters"></div>
+          <div class="tablecard"><div class="scroll"><table>
+            <thead><tr><th data-i18n="th.orderno">Br. porudžbine</th><th data-i18n="th.customer">Kupac</th><th data-i18n="th.city">Grad</th><th data-i18n="th.value">Vrednost</th><th data-i18n="col.pouzece">Pouzeće</th><th data-i18n="th.courier">Kurir</th><th data-i18n="th.status">Status</th><th data-i18n="th.date">Datum</th></tr></thead>
+            <tbody id="tbody"></tbody>
+          </table></div></div>
+        </section>
+
+        <section id="view-cod" class="hide">
+          <div class="sect">
+            <h3 data-i18n="cod.h">Usaglašavanje pouzeća po kuriru</h3>
+            <p class="desc" data-i18n="cod.desc">Preuzete porudžbine čije pouzeće kurir treba da ti vrati. Označi „uplaćeno" kad ti pare stvarno legnu.</p>
+            <div id="codList"></div>
+          </div>
+        </section>
+
+        <section id="view-customers" class="hide">
+          <div class="sect">
+            <h3 data-i18n="cust.h">Mušterije</h3>
+            <p class="desc" data-i18n="cust.desc">Automatski markira ko je već vraćao pošiljku — signal da tražiš avans pre slanja.</p>
+            <div id="custList"></div>
+          </div>
+        </section>
+
+        <section id="view-analitika" class="hide">
+          <div id="anBody"></div>
+        </section>
+      </div>
+    </main>
+  </div>
+</div>
+
+<div class="dim" id="dim" onclick="closeDrawer()"></div>
+<aside class="drawer" id="drawer"></aside>
+<div id="printOverlay"><div class="dim2" onclick="closeLabel()"></div><div class="label-sheet" id="labelSheet"></div></div>
+<div id="invOverlay"><div class="dim2" onclick="closeInv()"></div><div class="inv-sheet" id="invSheet"></div></div>
+<div id="toast"></div>
+
+
+
+  <script type="module" src="/src/app/main.ts"></script>
+</body>
+</html>
