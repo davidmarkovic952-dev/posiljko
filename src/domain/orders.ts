@@ -1,6 +1,6 @@
 /**
  * Poslovna logika Pošiljka — čiste funkcije bez DOM-a i baze, pokrivene testovima.
- * UI (src/app/ui.js) samo prikazuje ono što ovde izračunamo.
+ * React UI (src/app) samo prikazuje ono što ovde izračunamo.
  */
 
 export type Status = 'nova' | 'poslato' | 'preuzeto' | 'vraceno' | 'otkazano';

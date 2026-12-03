@@ -290,3 +290,6 @@
     table{min-width:600px}
   }
   @media(prefers-reduced-motion:reduce){ #view-pocetna,#view-orders,#view-cod,#view-customers,#view-analitika{animation:none} }
+
+/* React komponente */
+.inv-tip{background:#fdf1da;color:#9a6a12;font-size:12px;padding:8px 10px;border-radius:8px;margin-bottom:14px}

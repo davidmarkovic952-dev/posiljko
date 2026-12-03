@@ -23,10 +23,13 @@
 ## Architecture
 
 ```
-index.html, src/landing.*     marketing page
-app/index.html                application shell
-src/app/main.ts               entry: Supabase client or demo client, wires the domain module
-src/app/ui.js                 rendering and event handling
+src/landing/                  marketing page (React) + demo request form
+src/app/main.tsx              entry: Supabase client or demo client
+src/app/App.tsx               auth, layout, data actions
+src/app/views.tsx             dashboard, orders, COD, customers, reports
+src/app/panels.tsx            order detail/form, settings, label, invoice
+src/app/shared.tsx            i18n context, icons, SVG charts
+src/app/i18n.ts               Serbian / English strings
 src/app/demoDb.ts             Supabase-compatible query builder over localStorage (demo mode)
 src/domain/orders.ts          all business rules — pure, typed, unit-tested
 supabase/schema.sql           table, constraints, RLS policies
@@ -60,7 +63,7 @@ To use a real backend: create a Supabase project, run `supabase/schema.sql`, cop
 
 ## Stack
 
-TypeScript · Vite · Supabase (Postgres, Auth, RLS) · Vitest · vanilla DOM UI · GitHub Actions
+React 19 · TypeScript · Vite · Supabase (Postgres, Auth, RLS) · Vitest · GitHub Actions
 
 ---
 
